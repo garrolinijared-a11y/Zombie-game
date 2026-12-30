@@ -1,6 +1,6 @@
 # Hold the Getty
 
-A first-person zombie survival game for phone browsers. Los Angeles has fallen, and you are defending the Getty Center from its hilltop.
+A first-person zombie survival game for phone browsers. Los Angeles is burning, and you are defending the Getty Center from its hilltop.
 
 Everything runs from static files. There is no build step, and Three.js is included in `vendor/three`.
 
@@ -29,4 +29,4 @@ Browsers block modules opened straight from disk, so use any web server: `python
 
 ## Code
 
-`js/config.js` holds every balance number and `js/layout.js` the map. Three.js r180 is MIT licensed (`vendor/three/LICENSE`).
+`js/config.js` holds every balance number and `js/layout.js` the map. `js/look.js` has the shared textures, grime and mist. Three.js r180 is MIT licensed (`vendor/three/LICENSE`). The Rubik Dirt and Barlow Condensed fonts are under the SIL Open Font License (`vendor/fonts`).

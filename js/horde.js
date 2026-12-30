@@ -1,13 +1,13 @@
 import { ZOMBIES, waveInfo, MAX_ACTIVE } from './config.js';
-import { DECK, TREES, SOLIDS, LANE_SPAWNS, BOUND_X, BOUND_Z, heightAt, floorFor, stairAt, coverDist, RIM_X, RIM_Z } from './layout.js';
+import { DECK, POSTS_ROUND, SOLIDS, LANE_SPAWNS, BOUND_X, BOUND_Z, heightAt, floorFor, stairAt, coverDist, RIM_X, RIM_Z } from './layout.js';
 import { cellOf, cellX, cellZ, slotAt } from './nav.js';
 import { Crowd } from './crowd.js';
 import { sfx } from './audio.js';
 
 const pick = (a) => a[(Math.random() * a.length) | 0];
-const SKIN = ['#8fa672', '#9db08a', '#7f9a78', '#a8a583', '#88958c'];
-const SHIRT = ['#e2725b', '#f0ead8', '#3e8f9a', '#e7b84c', '#c65f86', '#54729c', '#6aa06a', '#d9d2c3'];
-const PANTS = ['#3b4a63', '#5a4a3c', '#2f3338', '#7d745f'];
+const SKIN = ['#8d9a78', '#9a9c84', '#7d8a78', '#a39a80', '#85908a'];
+const SHIRT = ['#6d3a30', '#8f8877', '#33505a', '#7d6536', '#5e3445', '#3a4a60', '#48573f', '#7b7466'];
+const PANTS = ['#2b3546', '#453829', '#26292c', '#57503f'];
 
 // Movement shared by everyone: step limits, fixed solids, tree trunks. Only the player has a layer (0 above, 1 in the tunnels).
 export function moveActor(a, dx, dz, r, dropOk = false) {
@@ -16,7 +16,7 @@ export function moveActor(a, dx, dz, r, dropOk = false) {
   if (dz) { if (blocked(a, a.x, a.z + dz + Math.sign(dz) * r, 'z', player, dropOk)) hit = true; else a.z += dz; }
   if (player && a.layer) return hit;
   for (const s of SOLIDS) if (!(player && s.stair) && a.y >= s.y0 - 0.5 && (s.y0 > 0 || a.y < 2)) pushBox(a, s, r);
-  if (a.y < 1) for (const [x, z] of TREES) { const ex = a.x - x, ez = a.z - z, d2 = ex * ex + ez * ez, m = r + 0.25; if (d2 < m * m && d2 > 1e-6) { const k = m / Math.sqrt(d2); a.x = x + ex * k; a.z = z + ez * k; } }
+  if (a.y < 1) for (const [x, z] of POSTS_ROUND) { const ex = a.x - x, ez = a.z - z, d2 = ex * ex + ez * ez, m = r + 0.25; if (d2 < m * m && d2 > 1e-6) { const k = m / Math.sqrt(d2); a.x = x + ex * k; a.z = z + ez * k; } }
   return hit;
 }
 function blocked(a, x, z, axis, player, dropOk) {
@@ -49,17 +49,19 @@ export class Horde {
   spawn(kind) {
     const k = ZOMBIES[kind], i = this.info, z = {
       kind, hp: k.hp * i.hpMul, max: k.hp * i.hpMul, dmg: k.dmg * i.dmgMul, speed: k.speed * i.speedMul * (0.88 + Math.random() * 0.24), pay: k.pay, scale: k.scale * (0.95 + Math.random() * 0.1),
-      x: 0, y: 0, z: 0, yaw: 0, phase: Math.random() * 6, moving: 1, fall: 0, sink: 1.8, attack: 0, flash: 0, t: 0, cool: 0, dead: 0, hunter: Math.random() < 0.45, off: Math.random() - 0.5, stuck: 0, sx: 0, sz: 0, slow: 0,
-      skin: kind === 'brute' ? '#7d8f6a' : kind === 'titan' ? '#8a6f78' : pick(SKIN), shirt: kind === 'runner' ? '#d8513c' : kind === 'brute' ? '#4a4440' : kind === 'titan' ? '#3a2c30' : pick(SHIRT), pants: pick(PANTS),
+      x: 0, y: 0, z: 0, yaw: 0, phase: Math.random() * 6, moving: 1, fall: 0, sink: 1.8, attack: 0, flash: 0, t: 0, cool: 0, dead: 0, hunter: Math.random() < 0.45, off: Math.random() - 0.5, style: Math.random(), vt: (Math.random() * 2) | 0, vh: (Math.random() * 3) | 0, run: kind === 'runner', fallDir: Math.random() < 0.6 ? -1 : 1, stuck: 0, sx: 0, sz: 0, slow: 0,
+      skin: kind === 'brute' ? '#8a8b70' : kind === 'titan' ? '#8d5f58' : pick(SKIN), shirt: kind === 'runner' ? '#7a241c' : kind === 'brute' ? '#4a4440' : kind === 'titan' ? '#3a2c30' : pick(SHIRT), pants: pick(PANTS),
     };
     this.place(z); this.G.zombies.push(z); return z;
   }
   damage(z, dmg, head, by) {
     if (z.hp <= 0) return; const G = this.G; z.hp -= dmg; z.flash = 0.7; z.slow = 0.18;
-    G.fx.burst(z.x, z.y + z.scale * (head ? 1.65 : 1.15), z.z, by === 'player' ? 5 : 2, '#7a1f1f');
+    G.fx.burst(z.x, z.y + z.scale * (head ? 1.65 : 1.15), z.z, by === 'player' ? 7 : 2, '#5c0a08');
+    if (by === 'player' && Math.random() < 0.3) G.fx.stain(z.x + (Math.random() - 0.5) * 1.6, z.y, z.z + (Math.random() - 0.5) * 1.6, 0.5 + Math.random() * 0.6);
+    if (!head && !z.noArm && dmg > 14 && Math.random() < 0.1) { z.noArm = Math.random() < 0.5 ? -1 : 1; G.fx.burst(z.x, z.y + z.scale * 1.3, z.z, 8, '#5c0a08', 4, 0.09); }
     if (z.hp > 0) return;
     z.hp = 0; z.dead = 0.001; G.money += z.pay; G.stats.kills++; G.stats.earned += z.pay; G.waveEarned += z.pay;
-    G.ui.earn(z.pay, by); if (by === 'player') { G.stats.mine++; sfx.kill(); } if (head) G.fx.burst(z.x, z.y + z.scale * 1.65, z.z, 8, '#8f2a2a', 4, 0.1);
+    G.ui.earn(z.pay, by); if (by === 'player') { G.stats.mine++; sfx.kill(); } G.fx.stain(z.x, z.y, z.z, 1.6 + z.scale * 0.7); if (head) { z.noHead = true; G.fx.burst(z.x, z.y + z.scale * 1.6, z.z, 18, '#6b0d0a', 5, 0.11); G.fx.burst(z.x, z.y + z.scale * 1.75, z.z, 5, '#a89a78', 5, 0.08); sfx.gore(); } else if (by === 'player') sfx.gore();
   }
   update(dt) {
     const G = this.G, zs = G.zombies, p = G.player;
@@ -69,7 +71,7 @@ export class Horde {
     for (let i = zs.length - 1; i >= 0; i--) {
       const z = zs[i]; z.t += dt; if (z.flash > 0) z.flash = Math.max(0, z.flash - dt * 6);
       if (z.dead) { z.dead += dt; z.fall = Math.min(1, z.dead * 3); z.moving *= 0.9; if (z.dead > 2) z.sink = (z.dead - 2) * 0.6; if (z.dead > 3) { zs[i] = zs[zs.length - 1]; zs.pop(); } continue; }
-      if (z.t < 1) { z.sink = 1.8 * (1 - z.t); z.phase += dt * 6; continue; } z.sink = 0;
+      if (z.t < 1) { if (z.sink > 1.75) G.fx.burst(z.x, z.y + 0.2, z.z, 5, '#3d3325', 3, 0.12); z.sink = 1.8 * (1 - z.t); z.phase += dt * 6; continue; } z.sink = 0;
       this.think(z, dt, p, i);
     }
   }
@@ -111,7 +113,7 @@ export class Horde {
     if (z.y < 1) for (const s of G.structs.barriers) if (s.hp > 0) pushBox(z, s, r);
     if (z.y < 1) for (const s of G.structs.turrets) if (s.hp > 0) pushBox(z, s, r * 0.8);
     z.x = Math.max(-BOUND_X, Math.min(BOUND_X, z.x)); z.z = Math.max(-BOUND_Z, Math.min(BOUND_Z, z.z)); z.y += (heightAt(z.x, z.z) - z.y) * Math.min(1, dt * 15);
-    if (pd < 25 && Math.random() < dt * 0.12) sfx.groan(pd);
+    if (pd < 25 && Math.random() < dt * (z.run ? 0.3 : 0.14)) z.run && Math.random() < 0.6 ? sfx.scream(pd) : sfx.groan(pd);
   }
   // standing in a barrier's cell: does the next step take us through it?
   crossing(s, z, nx) { return s.kind !== 'turret' && (s.alongX ? Math.sign(z.z - s.z) !== Math.sign(cellZ(nx) - s.z) : Math.sign(z.x - s.x) !== Math.sign(cellX(nx) - s.x)); }

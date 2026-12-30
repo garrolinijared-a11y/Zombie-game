@@ -4,13 +4,13 @@ import { Field, cellOf, cellX, cellZ } from './nav.js';
 import { moveActor } from './horde.js';
 import { sfx } from './audio.js';
 const pick = (a) => a[(Math.random() * a.length) | 0];
-const SK = ['#8d5a3b', '#c48f6c', '#e0b08c', '#6b4229', '#d39f78'], SH = ['#1f5a43', '#c9a24e', '#3d6f96', '#b0483a', '#e8ddc4', '#5c5470'];
+const SK = ['#8d5a3b', '#c48f6c', '#e0b08c', '#6b4229', '#d39f78'], SH = ['#3a4a3a', '#6b5a34', '#34485a', '#5e302a', '#6f6a5c', '#413c4c'];
 export function makeSurvivor(taken) {
   const free = CREW_NAMES.filter((n) => !taken.includes(n)); return { name: pick(free.length ? free : CREW_NAMES), job: (Math.random() * CREW_JOBS.length) | 0, skin: pick(SK), shirt: pick(SH) };
 }
 export const freePost = (crew) => { for (let i = 0; i < MAX_CREW; i++) if (!crew.some((c) => c.post === i)) return i; return -1; };
 export function hire(s, post, hp, atPost) {
-  const j = CREW_JOBS[s.job], [px, pz] = POSTS[post], c = { ...s, ...j, jobName: j.job, job: s.job, post, max: j.hp, hp: hp ?? j.hp, x: atPost ? px : 1.5, z: atPost ? pz : 27, y: 0, yaw: atPost ? (pz > 0 ? 0 : Math.PI) : Math.PI, phase: 0, moving: 0, scale: 1, fall: 0, sink: 0, attack: 0, flash: 0, pants: '#39434a', aim: false, pitch: 0, cool: 1, scan: 0, settled: !!atPost, down: 0 };
+  const j = CREW_JOBS[s.job], [px, pz] = POSTS[post], c = { ...s, ...j, jobName: j.job, job: s.job, post, max: j.hp, hp: hp ?? j.hp, x: atPost ? px : 1.5, z: atPost ? pz : 27, y: 0, yaw: atPost ? (pz > 0 ? 0 : Math.PI) : Math.PI, phase: 0, moving: 0, scale: 1, fall: 0, sink: 0, attack: 0, flash: 0, pants: '#2c3034', aim: false, pitch: 0, cool: 1, scan: 0, settled: !!atPost, down: 0 };
   c.y = heightAt(c.x, c.z); if (!atPost) { c.path = new Field(); c.path.compute([cellOf(px, pz)], true); } return c;
 }
 export function updateCrew(G, dt) {

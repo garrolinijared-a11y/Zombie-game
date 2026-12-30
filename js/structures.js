@@ -60,7 +60,7 @@ export class Structures {
   set(s, level, hp) { s.level = level; s.hp = hp; this.refresh(s); }
   hit(s, dmg) {
     if (s.hp <= 0) return; s.hp -= dmg; s.shake = 1; const p = this.G.player; sfx.thud(Math.hypot(p.x - s.x, p.z - s.z));
-    if (s.hp <= 0) { s.hp = 0; sfx.crash(); this.G.fx.burst(s.x, 0.7, s.z, 22, '#8f8474', 5, 0.16); this.G.ui.toast(`${s.label} is down!`, 'bad'); this.refresh(s); }
+    if (s.hp <= 0) { s.hp = 0; sfx.crash(); this.G.fx.burst(s.x, 0.7, s.z, 22, '#5a5145', 5, 0.16); this.G.ui.toast(`${s.label} is down!`, 'bad'); this.refresh(s); }
   }
   // is a standing wall or gate between two points on the ground?
   between(x0, z0, x1, z1) {

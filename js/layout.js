@@ -45,6 +45,8 @@ export const SOLIDS = [
   { x0: -2, x1: 2, z0: 8, z1: 12, y0: 0, h: 1 },    // boulder fountain
   { x0: 9.6, x1: 14.4, z0: 9, z1: 11, y0: 0, h: 1.2 }, // sculpture
   { x0: 28, x1: 36, z0: 26, z1: 29, y0: 0, h: 3 },  // tram
+  { x0: -15, x1: -9, z0: 26, z1: 28.4, y0: 0, h: 2.4 }, // ambulance
+  { x0: 13.5, x1: 18, z0: 30, z1: 32, y0: 0, h: 1.4 },  // burnt-out car
   ...STAIRS.map((s) => ({ ...s, y0: 0, h: 0, stair: true })),
 ];
 // What stops a bullet. Your own walls and gates never do.
@@ -77,6 +79,9 @@ for (const [side, x] of [['East', 26], ['West', -26]])
 
 export const POSTS = [[-12, 1.5], [10, 1.5], [-13, -13], [13, -13], [-5, 17], [5, 17]];
 export const TREES = [[-6, 14.5], [6, 14.5], [-22, 17], [21, 17], [-23, -3], [20, 12], [-22, -18], [21, -18], [-14, 18], [17, 5]];
+// Burning oil drums, and everything round that people bump into
+export const FIRES = [[-5, 20.3], [5, 20.3], [-5, -20.3], [5, -20.3], [24.4, 3.4], [-24.4, -14]];
+export const POSTS_ROUND = [...TREES, ...FIRES];
 export const LANE_SPAWNS = { South: [-34, 34, 41, 45], North: [-34, 34, -45, -41], East: [43, 48, -30, 30], West: [-48, -43, -30, 30] };
 
 // segment vs box, returns entry distance 0..1 or -1
