@@ -1,6 +1,8 @@
 const KEY = 'hold-the-getty-save-v1', SET = 'hold-the-getty-settings-v1';
-const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+// If the browser blocks storage, progress still lasts until the page closes.
+const mem = {};
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? mem[k] ?? 'null'); } catch { try { return JSON.parse(mem[k] ?? 'null'); } catch { return null; } } };
+const write = (k, v) => { mem[k] = JSON.stringify(v); try { localStorage.setItem(k, mem[k]); return true; } catch { return false; } };
 
 export const settings = Object.assign({ sens: 1, assist: true, sound: true, quality: 'auto' }, read(SET) || {});
 export const saveSettings = () => write(SET, settings);

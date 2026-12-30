@@ -33,7 +33,7 @@ const G = {
   save() {
     if (G.state !== 'prep') return; const slots = {}; for (const s of SLOTS) if (s.level) slots[s.id] = [s.level, Math.round(s.hp)];
     const ok = saveGame({ v: 1, wave: G.wave, money: Math.floor(G.money), baseHp: Math.round(G.baseHp), slots, weapons: G.player.weapons, cur: G.player.cur, stats: G.stats, visitor: G.visitor, crew: G.crew.filter((c) => c.hp > 0).map(({ name, job, skin, shirt, post }) => ({ name, job, skin, shirt, post })) });
-    if (!ok && !G.warned) { G.warned = true; G.ui.toast('Your browser is blocking saves. Private browsing may be on.', 'bad'); }
+    if (!ok && !G.warned) { G.warned = true; G.ui.toast('Saves are blocked here, so progress lasts only until you close this page.', 'bad'); }
   },
   apply(s) {
     G.zombies.length = 0; G.wave = s.wave; G.money = s.money; G.baseHp = Math.min(BASE_HP, s.baseHp || BASE_HP); G.stats = { kills: 0, mine: 0, earned: 0, ...s.stats };
