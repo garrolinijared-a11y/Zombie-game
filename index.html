@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hold the Getty</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Hold the Getty Center against waves of the undead. A first-person zombie survival game for your phone.">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hold the Getty">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="vendor/fonts/rubik-dirt-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="vendor/three/three.module.min.js">
+<link rel="modulepreload" href="vendor/three/three.core.min.js">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="gloom"></div><div id="grain"></div><div id="vignette"></div>
+
+<div id="hud" hidden>
+  <div id="touch"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b id="hit"></b></div>
+  <div id="hurtdir"></div>
+  <div id="pops"></div>
+  <div class="tl"><canvas id="radar" width="200" height="200"></canvas><div><div id="wavelab">Wave 1</div><svg id="tally" viewBox="0 0 90 40" width="90" height="40"></svg><div id="left"></div></div></div>
+  <div class="tr"><div id="money">$0</div><button id="pause" class="tapbtn" aria-label="Pause"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button></div>
+  <div id="prep"><button id="shopbtn" class="tapbtn btn">Build &amp; buy</button><button id="start" class="tapbtn btn go">Start wave 1</button></div>
+  <div id="bars">
+    <div class="bar" id="hpbar"><span>You</span><div><i></i></div></div>
+    <div class="bar" id="basebar"><span>Museum</span><div><i></i></div></div>
+  </div>
+  <div id="stick"><div id="knob"></div></div>
+  <div id="btns">
+    <div id="swap" class="pad"><small>Swap</small><b>Sidearm</b></div>
+    <div id="reload" class="pad"><b id="ammo">12</b><small>Reload</small></div>
+    <div id="fire" class="pad">Fire</div>
+  </div>
+  <div id="hints" hidden><div><b>Move</b>Left thumb, anywhere on this side</div><div><b>Aim</b>Right thumb. Keep dragging while you hold Fire</div></div>
+</div>
+
+<div id="banner" aria-live="polite"><h2></h2><p></p></div>
+<div id="toast" aria-live="polite"></div>
+<div id="panel" hidden></div>
+<div id="boot">Loading the Getty…</div>
+<noscript><p style="color:#fff;padding:2em">Hold the Getty needs JavaScript turned on.</p></noscript>
+<script>
+  // Shown if modules or WebGL fail, so a problem never looks like a blank page.
+  function bootFail(m){var b=document.getElementById('boot');if(b){b.textContent=m;}}
+  addEventListener('error',function(e){if(!window.__ready)bootFail('The game could not start: '+(e.message||'a file failed to load')+'. Try reloading, or update your browser.');},true);
+  if(location.protocol==='file:')bootFail('Open this page through a web server or GitHub Pages. Browsers block game modules in local files.');
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
